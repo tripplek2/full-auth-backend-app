@@ -61,3 +61,38 @@ def signup():
         user_schema.dump(user),
         201
     )
+
+@auth_bp.post("/login")
+def login():
+    """Authenticate a user and return a JWT."""
+
+    data = request.get_json()
+
+    # Ensure email and password are provided
+    if not data.get("email") or not data.get("password"):
+        return error_response(
+            "Email and password are required.",
+            400
+        )
+
+    # Find the user by email
+    user = User.query.filter_by(email=data["email"]).first()
+
+    # Validate the user's credentials
+    if not user or not user.check_password(data["password"]):
+        return error_response(
+            "Invalid email or password.",
+            401
+        )
+
+    # Generate a JWT for the authenticated user
+    access_token = create_access_token(identity=str(user.id))
+
+    return success_response(
+        "Login successful.",
+        {
+            "access_token": access_token,
+            "user": user_schema.dump(user)
+        },
+        200
+    )
