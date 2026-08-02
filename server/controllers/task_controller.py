@@ -20,7 +20,8 @@ from server.utils.responses import (
     error_response,
 )
 
-from server.utils.validators import validate_task
+from server.utils.validators import (validate_task,VALID_STATUSES,
+    VALID_PRIORITIES,)
 from server.utils.pagination import paginate
 
 # Task blueprint
@@ -95,8 +96,32 @@ def get_tasks():
     page = request.args.get("page", 1, type=int)
     per_page = request.args.get("per_page", 10, type=int)
 
+    # Get filter parameters
+    status = request.args.get("status")
+    priority = request.args.get("priority")
+
+    if status and status not in VALID_STATUSES:
+        return error_response(
+            "Invalid task status.",
+            400
+        )
+
+    if priority and priority not in VALID_PRIORITIES:
+        return error_response(
+            "Invalid task priority.",
+            400
+        )
+
     # Base query
     query = Task.query.filter_by(user_id=user_id)
+
+    # Filter by status
+    if status:
+        query = query.filter(Task.status == status)
+
+    # Filter by priority
+    if priority:
+        query = query.filter(Task.priority == priority)
 
     # Paginate results
     pagination = paginate(query, page, per_page)
