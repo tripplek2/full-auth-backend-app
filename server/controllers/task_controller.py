@@ -82,3 +82,19 @@ def create_task():
         201,
     )
 
+@task_bp.get("/tasks")
+@jwt_required()
+def get_tasks():
+    """Return all tasks for the authenticated user."""
+
+    # Get the authenticated user's ID
+    user_id = int(get_jwt_identity())
+
+    # Fetch only this user's tasks
+    tasks = Task.query.filter_by(user_id=user_id).all()
+
+    return success_response(
+        "Tasks retrieved successfully.",
+        tasks_schema.dump(tasks),
+    )
+
