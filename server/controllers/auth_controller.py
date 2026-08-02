@@ -1,5 +1,6 @@
 from flask import Blueprint, request
-from flask_jwt_extended import create_access_token
+from flask_jwt_extended import (jwt_required,
+    get_jwt_identity,create_access_token)
 
 from server.extensions import db
 from server.models import User
@@ -95,4 +96,25 @@ def login():
             "user": user_schema.dump(user)
         },
         200
+    )
+
+@auth_bp.get("/me")
+@jwt_required()
+def me():
+    """Return the authenticated user's profile."""
+
+    # Get the current user's ID from the JWT
+    user_id = int(get_jwt_identity())
+
+    user = User.query.get(user_id)
+
+    if not user:
+        return error_response(
+            "User not found.",
+            404
+        )
+
+    return success_response(
+        "User retrieved successfully.",
+        user_schema.dump(user)
     )
