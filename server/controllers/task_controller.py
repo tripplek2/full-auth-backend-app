@@ -19,6 +19,8 @@ from server.utils.responses import (
     error_response,
 )
 
+from server.utils.validators import validate_task
+
 # Task blueprint
 task_bp = Blueprint("tasks", __name__)
 
@@ -27,4 +29,11 @@ task_bp = Blueprint("tasks", __name__)
 @jwt_required()
 def create_task():
     """Create a new task."""
+
+    data = request.get_json() or {}
+
+    error = validate_task(data)
+
+    if error:
+        return error_response(error, 400)
 
