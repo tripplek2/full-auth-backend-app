@@ -21,6 +21,7 @@ from server.utils.responses import (
 )
 
 from server.utils.validators import validate_task
+from server.utils.pagination import paginate
 
 # Task blueprint
 task_bp = Blueprint("tasks", __name__)
@@ -90,11 +91,30 @@ def get_tasks():
     # Get the authenticated user's ID
     user_id = int(get_jwt_identity())
 
-    # Fetch only this user's tasks
-    tasks = Task.query.filter_by(user_id=user_id).all()
+    # Get pagination parameters
+    page = request.args.get("page", 1, type=int)
+    per_page = request.args.get("per_page", 10, type=int)
+
+    # Base query
+    query = Task.query.filter_by(user_id=user_id)
+
+    # Paginate results
+    pagination = paginate(query, page, per_page)
 
     return success_response(
         "Tasks retrieved successfully.",
-        tasks_schema.dump(tasks),
+        {
+            "tasks": tasks_schema.dump(pagination.items),
+            "pagination": {
+                "page": pagination.page,
+                "per_page": pagination.per_page,
+                "total": pagination.total,
+                "pages": pagination.pages,
+                "has_next": pagination.has_next,
+                "has_prev": pagination.has_prev,
+            },
+        },
     )
+
+
 
