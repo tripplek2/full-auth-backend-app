@@ -1,5 +1,6 @@
 from flask import Blueprint
 from flask import request
+from datetime import datetime
 
 from flask_jwt_extended import (
     jwt_required,
@@ -36,4 +37,48 @@ def create_task():
 
     if error:
         return error_response(error, 400)
+
+    # Get authenticated user
+    user_id = get_jwt_identity()
+
+    due_date = None
+
+    if data.get("due_date"):
+        try:
+            due_date = datetime.strptime(
+                data["due_date"],
+                "%Y-%m-%d"
+            ).date()
+        except ValueError:
+            return error_response(
+                "Due date must be in YYYY-MM-DD format.",
+                400
+            )
+
+    task = Task(
+        title=data["title"],
+        description=data["description"],
+        status=data.get("status", "Pending"),
+        priority=data.get("priority", "Medium"),
+        due_date=due_date,
+        user_id=user_id,
+    )
+
+    try:
+        db.session.add(task)
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+
+        return error_response(
+            "Failed to create task.",
+            500,
+        )
+
+    return success_response(
+        "Task created successfully.",
+        task_schema.dump(task),
+        201,
+    )
 
