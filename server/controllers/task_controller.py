@@ -141,5 +141,30 @@ def get_tasks():
         },
     )
 
+@task_bp.get("/tasks/<int:task_id>")
+@jwt_required()
+def get_task(task_id):
+    """Return a single task."""
+
+    # Get authenticated user
+    user_id = int(get_jwt_identity())
+
+    # Find the user's task
+    task = Task.query.filter_by(
+        id=task_id,
+        user_id=user_id
+    ).first()
+
+    if not task:
+        return error_response(
+            "Task not found.",
+            404
+        )
+
+    return success_response(
+        "Task retrieved successfully.",
+        task_schema.dump(task)
+    )
+
 
 
