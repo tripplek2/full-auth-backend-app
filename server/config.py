@@ -11,5 +11,5 @@ class Config:
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # Access tokens expire after 1 hour
+    # Access tokens expire after 30mins
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=30)
