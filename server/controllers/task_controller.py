@@ -244,4 +244,40 @@ def update_task(task_id):
     task_schema.dump(task)
 )
 
+@task_bp.delete("/tasks/<int:task_id>")
+@jwt_required()
+def delete_task(task_id):
+    """Delete a task."""
+
+    # Get authenticated user
+    user_id = int(get_jwt_identity())
+
+    # Find the user's task
+    task = Task.query.filter_by(
+        id=task_id,
+        user_id=user_id,
+    ).first()
+
+    if not task:
+        return error_response(
+            "Task not found.",
+            404,
+        )
+
+    try:
+        db.session.delete(task)
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+
+        return error_response(
+            "Failed to delete task.",
+            500,
+        )
+
+    return success_response(
+        "Task deleted successfully.",
+    )
+
 
