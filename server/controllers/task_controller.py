@@ -166,5 +166,82 @@ def get_task(task_id):
         task_schema.dump(task)
     )
 
+@task_bp.patch("/tasks/<int:task_id>")
+@jwt_required()
+def update_task(task_id):
+    """Update a task."""
+
+    # Get authenticated user
+    user_id = int(get_jwt_identity())
+
+    task = Task.query.filter_by(
+    id=task_id,
+    user_id=user_id
+    ).first()
+
+    if not task:
+        return error_response(
+            "Task not found.",
+            404
+        )
+
+    data = request.get_json() or {}
+
+    error = validate_task(
+    data,
+    partial=True
+    )
+
+    if error:
+        return error_response(
+            error,
+            400
+        )
+
+    if "due_date" in data:
+
+        if data["due_date"]:
+            try:
+                task.due_date = datetime.strptime(
+                    data["due_date"],
+                    "%Y-%m-%d"
+                ).date()
+
+            except ValueError:
+                return error_response(
+                    "Due date must be in YYYY-MM-DD format.",
+                    400
+                )
+
+        else:
+            task.due_date = None
+
+    if "title" in data:
+        task.title = data["title"]
+
+    if "description" in data:
+        task.description = data["description"]
+
+    if "status" in data:
+        task.status = data["status"]
+
+    if "priority" in data:
+        task.priority = data["priority"]
+
+    try:
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+
+        return error_response(
+            "Failed to update task.",
+            500
+        )
+
+    return success_response(
+    "Task updated successfully.",
+    task_schema.dump(task)
+)
 
 
