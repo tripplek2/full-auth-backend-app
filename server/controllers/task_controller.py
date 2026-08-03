@@ -23,6 +23,8 @@ from server.utils.responses import (
 from server.utils.validators import (validate_task,VALID_STATUSES,
     VALID_PRIORITIES,)
 from server.utils.pagination import paginate
+from server.utils.helpers import get_user_task
+from server.utils.database import commit_changes
 
 # Task blueprint
 task_bp = Blueprint("tasks", __name__)
@@ -66,13 +68,9 @@ def create_task():
         user_id=user_id,
     )
 
-    try:
-        db.session.add(task)
-        db.session.commit()
+    db.session.add(task)
 
-    except Exception:
-        db.session.rollback()
-
+    if not commit_changes():
         return error_response(
             "Failed to create task.",
             500,
@@ -150,10 +148,10 @@ def get_task(task_id):
     user_id = int(get_jwt_identity())
 
     # Find the user's task
-    task = Task.query.filter_by(
-        id=task_id,
-        user_id=user_id
-    ).first()
+    task = get_user_task(
+    task_id,
+    user_id,
+)
 
     if not task:
         return error_response(
@@ -174,10 +172,10 @@ def update_task(task_id):
     # Get authenticated user
     user_id = int(get_jwt_identity())
 
-    task = Task.query.filter_by(
-    id=task_id,
-    user_id=user_id
-    ).first()
+    task = get_user_task(
+    task_id,
+    user_id,
+)
 
     if not task:
         return error_response(
@@ -228,15 +226,10 @@ def update_task(task_id):
     if "priority" in data:
         task.priority = data["priority"]
 
-    try:
-        db.session.commit()
-
-    except Exception:
-        db.session.rollback()
-
+    if not commit_changes():
         return error_response(
             "Failed to update task.",
-            500
+            500,
         )
 
     return success_response(
@@ -253,10 +246,10 @@ def delete_task(task_id):
     user_id = int(get_jwt_identity())
 
     # Find the user's task
-    task = Task.query.filter_by(
-        id=task_id,
-        user_id=user_id,
-    ).first()
+    task = get_user_task(
+    task_id,
+    user_id,
+)
 
     if not task:
         return error_response(
@@ -264,13 +257,9 @@ def delete_task(task_id):
             404,
         )
 
-    try:
-        db.session.delete(task)
-        db.session.commit()
+    db.session.delete(task)
 
-    except Exception:
-        db.session.rollback()
-
+    if not commit_changes():
         return error_response(
             "Failed to delete task.",
             500,
