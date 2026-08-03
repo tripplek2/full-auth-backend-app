@@ -23,6 +23,7 @@ from server.utils.responses import (
 from server.utils.validators import (validate_task,VALID_STATUSES,
     VALID_PRIORITIES,)
 from server.utils.pagination import paginate
+from server.utils.helpers import get_user_task
 
 # Task blueprint
 task_bp = Blueprint("tasks", __name__)
@@ -150,10 +151,10 @@ def get_task(task_id):
     user_id = int(get_jwt_identity())
 
     # Find the user's task
-    task = Task.query.filter_by(
-        id=task_id,
-        user_id=user_id
-    ).first()
+    task = get_user_task(
+    task_id,
+    user_id,
+)
 
     if not task:
         return error_response(
@@ -174,10 +175,10 @@ def update_task(task_id):
     # Get authenticated user
     user_id = int(get_jwt_identity())
 
-    task = Task.query.filter_by(
-    id=task_id,
-    user_id=user_id
-    ).first()
+    task = get_user_task(
+    task_id,
+    user_id,
+)
 
     if not task:
         return error_response(
@@ -253,10 +254,10 @@ def delete_task(task_id):
     user_id = int(get_jwt_identity())
 
     # Find the user's task
-    task = Task.query.filter_by(
-        id=task_id,
-        user_id=user_id,
-    ).first()
+    task = get_user_task(
+    task_id,
+    user_id,
+)
 
     if not task:
         return error_response(
