@@ -21,16 +21,16 @@ with app.app_context():
     user1.password = "password123"
 
     user2 = User(
-        username="alice",
-        email="alice@example.com",
+        username="brenda",
+        email="brenda@example.com",
     )
-    user2.password = "password345"
+    user2.password = "password456"
 
     user3 = User(
-        username="john", 
-        email="john@example.com",
+        username="kibet", 
+        email="kibet@example.com",
     )
-    user3.password = "password678"
+    user3.password = "password789"
 
     db.session.add_all([user1, user2, user3])
     db.session.commit()
@@ -66,7 +66,7 @@ with app.app_context():
             user_id=user1.id,
         ),
 
-        # User 1 (Alice) Tasks
+        # User 1 (Brenda) Tasks
         Task(
             title="Deploy Project",
             description="Prepare for submission",
@@ -83,7 +83,7 @@ with app.app_context():
             due_date=date(2026, 8, 18),
             user_id=user2.id,
         ),
-        # User 3 (John) Tasks
+        # User 3 (Kibet) Tasks
         Task(
             title="Fix CORS Bug",
             description="Allow frontend origin headers",
